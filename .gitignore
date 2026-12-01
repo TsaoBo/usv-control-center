@@ -1,0 +1,27 @@
+# env / secrets
+.env
+
+# node
+node_modules/
+dist/
+coverage/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# ros2
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# editor / os
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

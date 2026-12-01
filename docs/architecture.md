@@ -62,6 +62,7 @@ usv-control-center/
 ├─ README.md                  啟動說明
 ├─ docker-compose.yml         一次啟動所有服務
 ├─ .env.example               環境變數範本（複製成 .env 使用）
+├─ mysql/init/                MySQL 第一次初始化時執行（建立測試用的 usv_test）
 ├─ docs/
 │  ├─ requirements.md
 │  └─ architecture.md
@@ -88,8 +89,9 @@ usv-control-center/
 │  │  ├─ config.py            讀取環境變數（pydantic-settings）
 │  │  ├─ api/                 路由：auth、vessel、missions、commands、history
 │  │  ├─ ws/hub.py            管理 WebSocket 連線、廣播
-│  │  ├─ ros/bridge_node.py   ★ 唯一會 import rclpy 的地方
-│  │  ├─ services/            command_service、mission_service、
+│  │  ├─ ros/                 protocol.py（Bridge 介面）、fake_bridge.py（測試用）、
+│  │  │                       bridge_node.py（★ 唯一會 import rclpy 的地方）
+│  │  ├─ services/            command_service、mission_service、history_service、auth_service、
 │  │  │                       telemetry_recorder、alert_service、vessel_state
 │  │  ├─ db/                  models.py、session.py、repositories/
 │  │  └─ schemas/             Pydantic v2：請求／回應格式
@@ -132,15 +134,16 @@ flowchart TB
 
 | 服務 | 映像 | 對外連接埠 | 備註 |
 |---|---|---|---|
-| frontend | 多階段建置：node:20 → nginx:alpine | 8080 | 開發時改用 `npm run dev`（Vite 的 proxy 設定和 nginx 相同） |
+| frontend | 多階段建置：node:22 → nginx:alpine | 8080 | 開發時改用 `npm run dev`（Vite 的 proxy 設定和 nginx 相同） |
 | backend | 自建，基底 `ros:humble` | 8000 | 啟動時先執行 `alembic upgrade head` |
-| simulator | 與 backend 相同映像，不同啟動指令 | 無 | |
+| simulator | 與 backend 相同映像（`usv-ros:dev`），不同啟動指令 | 無 | |
 | mysql | `mysql:8.0` | 3306（只供開發除錯） | 用 healthcheck 確認啟動完成後，backend 才開始啟動 |
 
 **💡 為什麼這樣設計？**
 - **用 Docker 是因為 ROS 2 Humble 只正式支援 Ubuntu 22.04。** 你的電腦是 Windows，用容器就不必另外安裝 Linux。
 - **前端透過 nginx 轉發 `/api`、`/ws`。** 對瀏覽器來說，所有東西都來自同一個網址（同源），不用處理 CORS 跨域問題。
 - **backend 和 simulator 共用同一個映像。** 自訂訊息 `usv_interfaces` 只要編譯一次，兩邊用的版本也一定相同。
+- **`BRIDGE_MODE=fake` 可以不裝 ROS 就啟動後端。** 後端改用 `FakeBridge`，方便在 Windows 本機開發 API 和跑測試；要和船通訊時，一定要用 `ros` 模式在 Docker 中執行。
 - **已知風險：** ROS 2 預設用「多播」讓節點互相找到對方（discovery）。在 Docker 的自訂 bridge 網路上通常沒問題，但少數環境會失敗。備案是改設定 Fast DDS 的 unicast peers；如果還是不行，就把模擬節點和後端放在同一個容器執行。
 
 ---

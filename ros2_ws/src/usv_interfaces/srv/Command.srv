@@ -1,0 +1,10 @@
+uint8 START=1
+uint8 STOP=2
+uint8 RESUME=3
+uint8 ESTOP=4
+uint8 RESET_ESTOP=5
+uint8 command
+---
+bool accepted
+string message
+uint8 state              # 執行後的狀態，數值同 Status.msg

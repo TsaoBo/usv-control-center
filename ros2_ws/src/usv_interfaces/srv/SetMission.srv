@@ -1,0 +1,6 @@
+int32 mission_id
+bool is_loop
+usv_interfaces/Waypoint[] waypoints
+---
+bool accepted
+string message

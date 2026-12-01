@@ -10,15 +10,39 @@ USV（無人船）控制中心 demo：Vue 3 + TS 前端、FastAPI 後端（內�
 ## 目錄結構
 
 ```
-frontend/src/   api/  stores/  composables/  components/{map,telemetry,mission,control,history}/  views/  types/
-backend/app/    api/  ws/  ros/  services/  db/{models,session,repositories}/  schemas/  config.py  main.py
+frontend/src/   api/  stores/  composables/  components/{map,telemetry,mission,control,history}/  views/  router/  types/
+backend/app/    api/  ws/  ros/{protocol,fake_bridge,bridge_node}.py  services/  db/{models,session,repositories}/  schemas/  config.py  main.py
 backend/tests/  pytest（使用 FakeBridge）
 backend/alembic/
-ros2_ws/src/    usv_interfaces/（msg、srv）  usv_simulator/（純 Python 邏輯＋節點）
+ros2_ws/src/    usv_interfaces/（msg、srv）  usv_simulator/（純 Python 邏輯＋節點＋qos.py）
+mysql/init/     MySQL 第一次初始化時執行的腳本（建立 usv_test）
 docs/
 ```
 
 新增檔案要放進上面既有的分類；需要新的頂層資料夾時，先提出來討論。
+
+## 分工與共用契約（給 subagent）
+
+開發會分給多個 subagent 同時進行，每個 subagent 只負責一個區域：
+
+| 區域 | 範圍 |
+|---|---|
+| frontend | `frontend/` |
+| backend | `backend/`（不含 `app/ros/bridge_node.py`） |
+| ros | `ros2_ws/`、`backend/app/ros/bridge_node.py` |
+
+- **只修改自己區域的檔案。** 需要別的區域配合時，在回報中寫清楚需要什麼，不要自己去改。
+- **★ 共用契約檔不可以順手修改。** 檔頭有 ★ 標記的檔案是跨區域的約定：
+  - `usv_interfaces/msg|srv`
+  - `usv_simulator/qos.py`
+  - `backend/app/schemas/{enums,ws,commands,errors}.py`
+  - `backend/app/db/models.py`
+  - `backend/app/ros/protocol.py`
+  - `frontend/src/types/index.ts`
+
+  只有任務明確要求修改契約時才能改，而且要依規則 8 同步修改所有對應位置。否則先停下來回報。
+- 每個任務要寫明對應的 FR／NFR 編號，完成時依下方「每次修改都要跑測試」回報結果。
+- 骨架中的 `TODO` 註解就是待辦清單，搜尋 `TODO` 即可找到。
 
 ## 架構規則（必須遵守）
 
@@ -82,6 +106,14 @@ docs/
 | `alembic/` 遷移 | 後端測試，再加上 `docker compose run --rm backend alembic upgrade head` |
 | 只改 `docs/`、`*.md` | 不必跑測試，但要確認 Mermaid 語法正確 |
 
+**沒有 Docker 時**，可以先跑不依賴 ROS 和 MySQL 的部分，但回報時要寫明「ROS／DB 部分未驗證」：
+
+```bash
+cd backend && python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"    # 第一次（Windows 路徑）
+cd backend && .venv/Scripts/ruff check . && .venv/Scripts/ruff format --check . && .venv/Scripts/pytest
+cd ros2_ws/src/usv_simulator && ../../../backend/.venv/Scripts/python -m pytest test   # 純 Python 邏輯
+```
+
 如果環境無法執行，例如 Docker 沒有啟動，要明確說「未執行測試」以及原因，**不能說「應該會過」**。
 
 ## 常用指令
@@ -92,4 +124,5 @@ docker compose up --build         # 啟動全部：前端 http://localhost:8080�
 docker compose stop simulator     # 測試失聯（FR-41）
 docker compose stop backend       # 測試船端心跳逾時自動停船（FR-42）
 cd frontend && npm run dev        # 前端開發模式（Vite proxy 轉送到 :8000）
+cd backend && BRIDGE_MODE=fake .venv/Scripts/uvicorn app.main:app --reload   # 不需要 ROS 的後端
 ```
