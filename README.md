@@ -6,8 +6,6 @@
 - 架構：[docs/architecture.md](docs/architecture.md)
 - 開發規則：[CLAUDE.md](CLAUDE.md)
 
-> 目前是**專案骨架**：服務可以啟動，但功能尚未實作。搜尋 `TODO` 即可看到待辦項目。
-
 ## 需求環境
 
 - Windows 11 + [Docker Desktop](https://www.docker.com/products/docker-desktop/)（完整執行）
@@ -27,7 +25,22 @@ docker compose up --build
 | http://localhost:8000/docs | API 文件（Swagger） |
 | http://localhost:8000/api/health | 健康檢查 |
 
-預設帳號是 `.env` 中的 `ADMIN_USERNAME`／`ADMIN_PASSWORD`。
+預設帳號是 `.env` 中的 `ADMIN_USERNAME`／`ADMIN_PASSWORD`；直接沿用 `.env.example` 時是 `admin`／`change-me-admin`。修改 `ADMIN_PASSWORD` 後重啟後端即生效。
+
+## 基本操作
+
+1. 登入後，在地圖上點選航點，存成任務並上傳航線。
+2. 按「啟動」開始航行；可隨時「停止」、「續航」或按緊急停止（E-Stop）。
+3. E-Stop 之後要先解除鎖定，並重新上傳航線才能再啟動。
+4. 歷史頁面可依時間區間或任務查詢軌跡、圖表與回放。
+
+## 驗收失聯情境
+
+```bash
+docker compose stop simulator    # 前端應顯示船失聯（FR-41）；用 docker compose start simulator 恢復
+docker compose stop backend      # 船超過 5 秒收不到心跳會自動停船（FR-42）
+docker compose start backend
+```
 
 ## 本機開發（不使用 Docker）
 
@@ -55,6 +68,8 @@ cd frontend && npm run lint && npm run type-check && npm run test -- --run
 
 ## 常見問題
 
+- **改了 `.env` 的 MySQL 密碼後後端連不上**：MySQL 帳密只在 volume 第一次建立時設定。可在資料庫內修改密碼，或用 `docker compose down -v` 重建（會清空資料）。
+- **模擬節點重啟後航線不見了**：船端狀態不保存，重啟後回到閒置，需要重新上傳航線。
 - **後端收不到模擬節點的資料**：先確認兩個容器的 `ROS_DOMAIN_ID` 相同，再參考 architecture.md 第 3 節「已知風險」。
 - **`mysql/init` 的腳本沒有執行**：它只會在 volume 第一次建立時執行。執行 `docker compose down -v` 會清空資料庫並重新初始化。
 - **Windows 上 shell 腳本出現 `\r` 錯誤**：專案的 `.gitattributes` 已設定 LF；如果是 clone 前就改過的檔案，請轉成 LF。

@@ -29,6 +29,8 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     image: usv-ros:dev
+    # 讓 SIGTERM 能傳到服務；否則停止時要等寬限期結束才被強制砍掉，心跳與遙測會多送幾秒
+    init: true
     environment:
       <<: *ros-env
       DATABASE_URL: mysql+aiomysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
@@ -38,7 +40,7 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       BRIDGE_MODE: ${BRIDGE_MODE:-ros}
-    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
     ports:
       - "8000:8000"
     volumes:
@@ -50,6 +52,7 @@ services:
 
   simulator:
     image: usv-ros:dev
+    init: true
     environment:
       <<: *ros-env
     command: ["ros2", "run", "usv_simulator", "simulator_node"]
