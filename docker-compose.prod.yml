@@ -1,0 +1,52 @@
+# 正式部署用覆蓋檔，與 docker-compose.yml 一起使用：
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# 需要 Docker Compose v2.24 以上（使用 !reset）。
+# 只有 Caddy 對外開 80/443；資料庫、後端、前端都只在內部網路，避免直接暴露。
+
+services:
+  mysql:
+    ports: !reset []
+    restart: unless-stopped
+
+  backend:
+    # 正式環境不用 --reload，也不掛載原始碼（映像內已有程式與已建置的 ROS workspace）
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    ports: !reset []
+    volumes: !reset []
+    restart: unless-stopped
+
+  simulator:
+    volumes: !reset []
+    restart: unless-stopped
+
+  frontend:
+    ports: !reset []
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?請在 .env 設定 SITE_DOMAIN}
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - frontend
+
+# Caddy 自動申請並續期 Let's Encrypt 憑證，WebSocket 不需額外設定
+configs:
+  caddyfile:
+    content: |
+      {$$SITE_DOMAIN} {
+        encode gzip
+        reverse_proxy frontend:80
+      }
+
+volumes:
+  caddy-data:

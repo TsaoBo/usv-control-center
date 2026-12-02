@@ -1,0 +1,17 @@
+# Northflank Service 2：ROS 2 ＋ USV 模擬節點 ＋ Fast DDS Discovery Server。
+# build context 是專案根目錄。
+FROM ros:humble
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /ros2_ws
+COPY ros2_ws/src ./src
+RUN . /opt/ros/humble/setup.sh && colcon build --symlink-install
+
+COPY backend/docker-entrypoint.sim.sh /usr/local/bin/docker-entrypoint.sim.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sim.sh
+
+EXPOSE 11811/udp
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sim.sh"]
