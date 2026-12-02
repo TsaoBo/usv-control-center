@@ -7,5 +7,10 @@ async def test_health_is_public(client: AsyncClient, fake_bridge: FakeBridge) ->
     resp = await client.get("/api/health")
 
     assert resp.status_code == 200
-    assert resp.json() == {"status": "ok", "bridge_mode": "fake"}
+    assert resp.json() == {
+        "status": "ok",
+        "bridge_mode": "fake",
+        "db": True,
+        "vessel_connected": False,
+    }
     assert fake_bridge.started

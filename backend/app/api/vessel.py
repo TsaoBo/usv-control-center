@@ -1,8 +1,22 @@
-"""GET /api/vessel/state（FR-11、14）。
+"""GET /api/vessel/state（FR-11、14）。"""
 
-TODO：尚未實作。路由只做驗證與轉換，規則放在 services（CLAUDE.md 規則 4）。
-"""
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-router = APIRouter(prefix="/api/vessel", tags=["vessel"])
+from app.api.deps import current_user, get_vessel
+from app.schemas.vessel import VesselStateResponse
+from app.services.vessel_state import VesselStateService
+
+router = APIRouter(prefix="/api/vessel", tags=["vessel"], dependencies=[Depends(current_user)])
+
+
+@router.get("/state")
+async def vessel_state(
+    vessel: Annotated[VesselStateService, Depends(get_vessel)],
+) -> VesselStateResponse:
+    return VesselStateResponse(
+        telemetry=vessel.telemetry,
+        status=vessel.status,
+        vessel_connected=vessel.vessel_connected,
+    )

@@ -41,3 +41,5 @@ select = ["E", "F", "W", "I", "UP", "B", "ASYNC"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# Humble 內建的 launch pytest plugin 與新版 pytest 不相容，容器內會直接載入失敗；後端測試用不到
+addopts = "-p no:launch_testing -p no:launch_ros"
