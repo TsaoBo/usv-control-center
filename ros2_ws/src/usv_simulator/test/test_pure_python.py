@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-PURE_MODULES = ["state_machine.py", "kinematics.py", "battery.py"]
+PURE_MODULES = ["state_machine.py", "kinematics.py", "battery.py", "simulation.py"]
 PKG_DIR = Path(__file__).resolve().parent.parent / "usv_simulator"
 
 
