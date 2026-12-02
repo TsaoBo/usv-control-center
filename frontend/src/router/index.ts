@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
+import { useAuthStore } from '@/stores/auth'
+
 export const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/monitor' },
   { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
@@ -7,8 +9,16 @@ export const routes: RouteRecordRaw[] = [
   { path: '/history', name: 'history', component: () => import('@/views/HistoryView.vue') },
 ]
 
-// TODO：beforeEach 守衛，未登入導向 /login（FR-02）
 export const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+router.beforeEach((to) => {
+  const auth = useAuthStore()
+  if (to.name !== 'login' && !auth.isLoggedIn) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.name === 'login' && auth.isLoggedIn) return { name: 'monitor' }
+  return true
 })

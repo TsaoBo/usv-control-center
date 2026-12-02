@@ -1,9 +1,45 @@
 <script setup lang="ts">
-// TODO：即時監控頁（FR-10–36、40–43）
+import ControlPanel from '@/components/control/ControlPanel.vue'
+import TrackLayer from '@/components/map/TrackLayer.vue'
+import VesselMap from '@/components/map/VesselMap.vue'
+import VesselMarker from '@/components/map/VesselMarker.vue'
+import WaypointLayer from '@/components/map/WaypointLayer.vue'
+import MissionList from '@/components/mission/MissionList.vue'
+import WaypointEditor from '@/components/mission/WaypointEditor.vue'
+import GaugePanel from '@/components/telemetry/GaugePanel.vue'
+import { useVesselStore } from '@/stores/vessel'
+
+const vessel = useVesselStore()
 </script>
 
 <template>
-  <main>
-    <h1>即時監控</h1>
+  <main class="monitor">
+    <VesselMap>
+      <TrackLayer :points="vessel.trail" />
+      <WaypointLayer />
+      <VesselMarker :position="vessel.telemetry" :stale="vessel.vesselLost" center-on-first />
+    </VesselMap>
+    <aside>
+      <GaugePanel />
+      <ControlPanel />
+      <WaypointEditor />
+      <MissionList />
+    </aside>
   </main>
 </template>
+
+<style scoped>
+.monitor {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  grid-template-rows: 100%;
+  height: 100%;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  overflow-y: auto;
+}
+</style>
