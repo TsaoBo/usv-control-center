@@ -11,7 +11,7 @@
 部署在 Northflank（免費方案，`us-central`）：**https://http--usv-web--q4zjhs5gzhrv.code.run**
 
 - 帳號：`admin`
-- 密碼：mfhKk87FMpmwVhwG。來源`usv-web-env` 的 `ADMIN_PASSWORD`
+- 密碼：mfhKk87FMpmwVhwG。來源`ADMIN_PASSWORD`
 - 服務與資源：`usv-web`（前端＋後端）、`usv-sim`（ROS 2 模擬船）、`usv-mysql`（MySQL）。推送到 `main` 會自動重建；只改 `docs/` 不會觸發。
 - 部署用的映像定義在 `backend/Dockerfile.web`、`backend/Dockerfile.sim`。
 
