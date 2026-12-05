@@ -30,7 +30,7 @@ watch(
 <template>
   <div class="app">
     <header v-if="auth.isLoggedIn" class="app-header">
-      <strong>USV 控制中心</strong>
+      <strong class="brand">USV 控制中心</strong>
       <nav>
         <RouterLink to="/monitor">監控</RouterLink>
         <RouterLink to="/history">歷史</RouterLink>
@@ -88,6 +88,10 @@ button:disabled {
 .muted {
   color: #6b7785;
 }
+/* 窄螢幕下表格寬度超過面板時，只讓表格本身橫向捲動，不撐破版面 */
+.table-scroll {
+  overflow-x: auto;
+}
 </style>
 
 <style scoped>
@@ -95,6 +99,8 @@ button:disabled {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* 手機瀏覽器的網址列會讓 100vh 超出可視範圍，底部內容被蓋住 */
+  height: 100dvh;
 }
 /* 高於地圖控制項與對話框遮罩，E-Stop 才能永遠按得到 */
 .app-header {
@@ -120,5 +126,37 @@ button:disabled {
 .app-body {
   flex: 1;
   min-height: 0;
+}
+
+/* header 固定在 .app-body 之外，內容捲動時 E-Stop 仍留在畫面上（CLAUDE.md 規則 6） */
+@media (max-width: 1024px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 6px 12px;
+  }
+  .app-body {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand {
+    order: 1;
+  }
+  .app-header :deep(.estop) {
+    order: 2;
+    margin-left: auto;
+  }
+  .app-header nav {
+    order: 3;
+  }
+  .logout {
+    order: 4;
+  }
+  .app-header :deep(.links) {
+    order: 5;
+    width: 100%;
+  }
 }
 </style>

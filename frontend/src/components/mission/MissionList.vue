@@ -75,6 +75,7 @@ onBeforeUnmount(() => clearTimeout(refreshTimer))
 <style scoped>
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 ul {

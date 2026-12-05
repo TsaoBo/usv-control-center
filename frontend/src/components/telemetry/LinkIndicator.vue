@@ -32,7 +32,8 @@ const ship = computed(() => {
 <style scoped>
 .links {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
 }
 i {
   display: inline-block;

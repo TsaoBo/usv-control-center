@@ -62,4 +62,23 @@ aside {
   flex: 1;
   min-height: 200px;
 }
+
+@media (max-width: 1024px) {
+  .history {
+    flex-direction: column;
+    height: auto;
+  }
+  aside {
+    width: 100%;
+    overflow-y: visible;
+  }
+  .result {
+    padding: 0 8px;
+  }
+  .map {
+    flex: none;
+    height: 50dvh;
+    min-height: 280px;
+  }
+}
 </style>
