@@ -81,6 +81,11 @@ watch(
 .buttons button {
   padding: 8px 4px;
 }
+@media (max-width: 400px) {
+  .buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 .log {
   margin: 8px 0 0;
   padding: 0;

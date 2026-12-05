@@ -107,6 +107,7 @@ function onSeek(event: Event): void {
 <style scoped>
 .controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }

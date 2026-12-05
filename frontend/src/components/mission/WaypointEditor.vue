@@ -54,75 +54,77 @@ function numberFrom(event: Event): number {
       </label>
     </div>
 
-    <table v-if="mission.waypoints.length">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>速度 (m/s)</th>
-          <th>停留 (秒)</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(wp, index) in mission.waypoints" :key="wp.key" data-test="waypoint-row">
-          <td :title="`${wp.lat}, ${wp.lon}`">{{ index + 1 }}</td>
-          <td>
-            <input
-              type="number"
-              data-test="speed"
-              step="0.1"
-              :min="SPEED_RANGE.min"
-              :max="SPEED_RANGE.max"
-              :value="wp.speed_mps"
-              :disabled="!mission.editable"
-              :aria-label="`航點 ${index + 1} 速度`"
-              @change="mission.updateWaypoint(index, { speed_mps: numberFrom($event) })"
-            />
-          </td>
-          <td>
-            <input
-              type="number"
-              data-test="hold"
-              step="1"
-              :min="HOLD_RANGE.min"
-              :max="HOLD_RANGE.max"
-              :value="wp.hold_sec"
-              :disabled="!mission.editable"
-              :aria-label="`航點 ${index + 1} 停留秒數`"
-              @change="mission.updateWaypoint(index, { hold_sec: numberFrom($event) })"
-            />
-          </td>
-          <td class="actions">
-            <button
-              type="button"
-              data-test="up"
-              title="上移"
-              :disabled="!mission.editable || index === 0"
-              @click="mission.moveWaypoint(index, -1)"
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              data-test="down"
-              title="下移"
-              :disabled="!mission.editable || index === mission.waypoints.length - 1"
-              @click="mission.moveWaypoint(index, 1)"
-            >
-              ↓
-            </button>
-            <button
-              type="button"
-              data-test="remove"
-              :disabled="!mission.editable"
-              @click="mission.removeWaypoint(index)"
-            >
-              刪除
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div v-if="mission.waypoints.length" class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>速度 (m/s)</th>
+            <th>停留 (秒)</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(wp, index) in mission.waypoints" :key="wp.key" data-test="waypoint-row">
+            <td :title="`${wp.lat}, ${wp.lon}`">{{ index + 1 }}</td>
+            <td>
+              <input
+                type="number"
+                data-test="speed"
+                step="0.1"
+                :min="SPEED_RANGE.min"
+                :max="SPEED_RANGE.max"
+                :value="wp.speed_mps"
+                :disabled="!mission.editable"
+                :aria-label="`航點 ${index + 1} 速度`"
+                @change="mission.updateWaypoint(index, { speed_mps: numberFrom($event) })"
+              />
+            </td>
+            <td>
+              <input
+                type="number"
+                data-test="hold"
+                step="1"
+                :min="HOLD_RANGE.min"
+                :max="HOLD_RANGE.max"
+                :value="wp.hold_sec"
+                :disabled="!mission.editable"
+                :aria-label="`航點 ${index + 1} 停留秒數`"
+                @change="mission.updateWaypoint(index, { hold_sec: numberFrom($event) })"
+              />
+            </td>
+            <td class="actions">
+              <button
+                type="button"
+                data-test="up"
+                title="上移"
+                :disabled="!mission.editable || index === 0"
+                @click="mission.moveWaypoint(index, -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                data-test="down"
+                title="下移"
+                :disabled="!mission.editable || index === mission.waypoints.length - 1"
+                @click="mission.moveWaypoint(index, 1)"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                data-test="remove"
+                :disabled="!mission.editable"
+                @click="mission.removeWaypoint(index)"
+              >
+                刪除
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <p v-if="mission.editable && mission.validationError" class="muted" data-test="validation">
       {{ mission.validationError }}
@@ -164,12 +166,13 @@ function numberFrom(event: Event): number {
 <style scoped>
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 .row [data-test='name'] {
   flex: 1;
-  min-width: 0;
+  min-width: 160px;
 }
 table {
   width: 100%;

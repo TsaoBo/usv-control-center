@@ -32,7 +32,7 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>()
   background: rgb(0 0 0 / 40%);
 }
 .dialog {
-  width: 360px;
+  width: min(360px, 100% - 32px);
   padding: 16px 20px;
   border-radius: 8px;
   background: #fff;

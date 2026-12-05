@@ -42,4 +42,16 @@ aside {
   padding: 8px;
   overflow-y: auto;
 }
+
+/* 窄螢幕改成上下排列，由 .app-body 負責整頁捲動 */
+@media (max-width: 1024px) {
+  .monitor {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(280px, 50dvh) auto;
+    height: auto;
+  }
+  aside {
+    overflow-y: visible;
+  }
+}
 </style>

@@ -67,7 +67,7 @@ form {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: 320px;
+  width: min(320px, 100% - 32px);
   padding: 24px;
 }
 h1 {

@@ -38,4 +38,9 @@ const option = computed(() => buildChartOption(history.samples, history.currentT
 .chart {
   height: 220px;
 }
+@media (max-width: 640px) {
+  .chart {
+    height: 180px;
+  }
+}
 </style>

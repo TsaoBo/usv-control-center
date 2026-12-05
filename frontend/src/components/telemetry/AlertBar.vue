@@ -59,6 +59,13 @@ const batteryWarning = computed(() => {
   margin-left: auto;
   font-size: 12px;
 }
+@media (max-width: 640px) {
+  .alert {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 4px 12px;
+  }
+}
 .INFO {
   background: #d9ebfa;
 }

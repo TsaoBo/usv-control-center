@@ -44,4 +44,18 @@ const latest = computed(() => vessel.commandLog.find((e) => e.type === 'ESTOP'))
   color: #fff;
   font-weight: bold;
 }
+
+/* 縮小留白讓 header 放得下，但仍是畫面上最大的按鈕 */
+@media (max-width: 640px) {
+  .estop {
+    gap: 6px;
+  }
+  .estop-button {
+    padding: 8px 20px;
+    font-size: 18px;
+  }
+  .estop > span {
+    font-size: 12px;
+  }
+}
 </style>
